@@ -1,0 +1,52 @@
+#.o
+#===============================
+# Yambo package
+#===============================
+#
+include ../../config/setup
+include ../archive/package.list
+
+LIBNAME=libscalapack.a
+LIBPATH=$(libs_prefix)/$(fc_kind)/${fc}
+LIBRARY=$(LIBPATH)/lib/$(LIBNAME)
+#
+PACKAGE=$(pkgname_scalapack)
+TARBALL=$(tarball_scalapack)
+#
+include ../config/external_libs_commons.mk
+include ../config/external_libs_defs.mk
+#
+all: $(LIBRARY)
+#
+uncompress:
+	@$(get_the_lib)
+	@$(uncompress)
+
+configure: uncompress
+	@if test -d $(PACKAGE) && ! test -f configured.stamp ; then \
+         echo "\t[$(PACKAGE)] configuration"; \
+	 cd $(PACKAGE);  \
+	 cat $(compdir)/config/setup $(srcdir)/lib/scalapack/SLmake.inc_lib > SLmake.inc ; \
+	 cp  $(srcdir)/lib/scalapack/Makefile.lib  Makefile ;  \
+         touch ../configured.stamp;\
+	fi
+	
+compile: uncompress configure
+	@$(call compile)
+
+install: uncompress configure compile
+	@if ! test -e installed.stamp ; then \
+         echo "\t[$(PACKAGE)] installation"; \
+         cd $(PACKAGE); cp *.a $(LIBPATH)/lib ; \
+	 touch ../installed.stamp;\
+	fi
+
+$(LIBRARY): uncompress configure compile install
+#
+# cleaning
+#
+clean:
+	@$(clean_the_lib)
+
+clean_all: clean
+	@$(rm_the_lib)
